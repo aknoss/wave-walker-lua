@@ -1,7 +1,11 @@
 local groundY = 500
 local gravity = 1800
+local jumpVelocity = -750
+local maxJumpHoldTime = 0.25
 
 local player, obstacles, speed, score, gameOver, spawnTimer, spawnInterval
+local jumpHeld = false
+local jumpHoldTimer = 0
 
 local function init()
     player = { x = 80, y = groundY - 60, w = 40, h = 60, vy = 0, onGround = true }
@@ -11,6 +15,8 @@ local function init()
     gameOver = false
     spawnTimer = 0
     spawnInterval = 1.2
+    jumpHeld = false
+    jumpHoldTimer = 0
 end
 
 function love.load()
@@ -27,6 +33,16 @@ function love.update(dt)
 
     -- Score
     score = score + speed * dt / 100
+
+    -- Variable jump: hold to jump higher
+    if jumpHeld and not player.onGround and jumpHoldTimer < maxJumpHoldTime then
+        if love.keyboard.isDown("space") or love.keyboard.isDown("up") then
+            jumpHoldTimer = jumpHoldTimer + dt
+            player.vy = jumpVelocity
+        else
+            jumpHeld = false
+        end
+    end
 
     -- Player physics
     if not player.onGround then
@@ -105,7 +121,9 @@ function love.keypressed(key)
     end
 
     if (key == "space" or key == "up") and player.onGround then
-        player.vy = -750
+        player.vy = jumpVelocity
         player.onGround = false
+        jumpHeld = true
+        jumpHoldTimer = 0
     end
 end
